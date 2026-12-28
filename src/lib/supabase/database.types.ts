@@ -6,39 +6,278 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[]
 
-// TODO (RAG): werk deze types bij met supabase gen types nadat je supabase/les14.sql hebt uitgevoerd
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
-      chats_ai_bot: {
+      arts: {
+        Row: {
+          id: number
+          naam: string
+          type: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          naam: string
+          type: string
+          user_id?: string | null
+        }
+        Update: {
+          id?: number
+          naam?: string
+          type?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      behandelingen: {
+        Row: {
+          duur: number
+          id: number
+          slug: string
+          type: string
+        }
+        ComputedFields: never
+        Insert: {
+          duur: number
+          id?: number
+          slug: string
+          type: string
+        }
+        Update: {
+          duur?: number
+          id?: number
+          slug?: string
+          type?: string
+        }
+        Relationships: []
+      }
+      beschikbaarheid: {
+        Row: {
+          arts_id: number
+          datum: string
+          eindtijd: string
+          id: number
+          starttijd: string
+        }
+        ComputedFields: never
+        Insert: {
+          arts_id: number
+          datum: string
+          eindtijd: string
+          id?: number
+          starttijd: string
+        }
+        Update: {
+          arts_id?: number
+          datum?: string
+          eindtijd?: string
+          id?: number
+          starttijd?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "beschikbaarheid_arts_id_fkey"
+            columns: ["arts_id"]
+            isOneToOne: false
+            referencedRelation: "arts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chats: {
         Row: {
           id: string
-          messages: Json
+          messages: Json | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id: string
-          messages?: Json
+          messages?: Json | null
           updated_at?: string
         }
         Update: {
           id?: string
-          messages?: Json
+          messages?: Json | null
           updated_at?: string
         }
         Relationships: []
       }
-      // Toegevoegd: types voor de tabel vacatures (zie supabase/vacatures.sql)
+      chats_ai_bot: {
+        Row: {
+          id: string
+          messages: Json | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          messages?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          messages?: Json | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      client: {
+        Row: {
+          email: string
+          id: number
+          naam: string
+          type: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          email: string
+          id?: number
+          naam: string
+          type?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          email?: string
+          id?: number
+          naam?: string
+          type?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      ondersteuning: {
+        Row: {
+          id: number
+          naam: string
+          type: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          naam: string
+          type: string
+          user_id?: string | null
+        }
+        Update: {
+          id?: number
+          naam?: string
+          type?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      reserveringen: {
+        Row: {
+          aangemaakt_op: string
+          arts_id: number
+          behandeling_id: number
+          client_id: string | null
+          datum: string
+          eindtijd: string
+          email: string
+          id: number
+          naam: string
+          starttijd: string
+        }
+        ComputedFields: never
+        Insert: {
+          aangemaakt_op?: string
+          arts_id: number
+          behandeling_id: number
+          client_id?: string | null
+          datum: string
+          eindtijd: string
+          email: string
+          id?: number
+          naam: string
+          starttijd: string
+        }
+        Update: {
+          aangemaakt_op?: string
+          arts_id?: number
+          behandeling_id?: number
+          client_id?: string | null
+          datum?: string
+          eindtijd?: string
+          email?: string
+          id?: number
+          naam?: string
+          starttijd?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reserveringen_arts_id_fkey"
+            columns: ["arts_id"]
+            isOneToOne: false
+            referencedRelation: "arts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reserveringen_behandeling_id_fkey"
+            columns: ["behandeling_id"]
+            isOneToOne: false
+            referencedRelation: "behandelingen"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reserveringen_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "client"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      vacature_chuncks: {
+        Row: {
+          created_at: string
+          embedding: string | null
+          id: string
+          inhoud: string | null
+          positie: number | null
+          vacature_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          embedding?: string | null
+          id?: string
+          inhoud?: string | null
+          positie?: number | null
+          vacature_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          embedding?: string | null
+          id?: string
+          inhoud?: string | null
+          positie?: number | null
+          vacature_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vacature_chuncks_vacature_id_fkey"
+            columns: ["vacature_id"]
+            isOneToOne: false
+            referencedRelation: "vacatures"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vacatures: {
         Row: {
           bedrijf: string | null
           created_at: string
-          // Les 13: vector-kolom. Supabase genereert hiervoor het type string.
           embedding: string | null
           functietitel: string
           id: string
@@ -49,6 +288,7 @@ export type Database = {
           tekst: string
           vaardigheden: string[]
         }
+        ComputedFields: never
         Insert: {
           bedrijf?: string | null
           created_at?: string
@@ -77,32 +317,144 @@ export type Database = {
         }
         Relationships: []
       }
+      "vacatures-les13": {
+        Row: {
+          bedrijf: string | null
+          created_at: string
+          embedding: string | null
+          functietitel: string
+          id: string
+          niveau: string
+          remote: boolean
+          salaris_max: number | null
+          salaris_min: number | null
+          tekst: string
+          vaardigheden: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          bedrijf?: string | null
+          created_at?: string
+          embedding?: string | null
+          functietitel: string
+          id?: string
+          niveau: string
+          remote?: boolean
+          salaris_max?: number | null
+          salaris_min?: number | null
+          tekst: string
+          vaardigheden?: string[]
+        }
+        Update: {
+          bedrijf?: string | null
+          created_at?: string
+          embedding?: string | null
+          functietitel?: string
+          id?: string
+          niveau?: string
+          remote?: boolean
+          salaris_max?: number | null
+          salaris_min?: number | null
+          tekst?: string
+          vaardigheden?: string[]
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
-    // Les 13: types voor de SQL-functies uit supabase/les13.sql
     Functions: {
-      match_vacatures: {
+      beschikbare_tijden: {
         Args: {
-          filter_niveau?: string
-          match_count: number
-          match_threshold: number
-          query_embedding: string
+          p_behandeling: string
+          p_datum: string
+          p_interval_minuten?: number
+        }
+        Returns: {
+          starttijd: string
+        }[]
+      }
+      boek_afspraak: {
+        Args: {
+          p_behandeling: string
+          p_datum: string
+          p_email: string
+          p_naam: string
+          p_starttijd: string
+        }
+        Returns: {
+          aangemaakt_op: string
+          arts_id: number
+          behandeling_id: number
+          client_id: string | null
+          datum: string
+          eindtijd: string
+          email: string
+          id: number
+          naam: string
+          starttijd: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "reserveringen"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      heeft_rol: { Args: { rol: string }; Returns: boolean }
+      match_vacatures:
+        | {
+            Args: {
+              functie_filter?: string
+              match_count?: number
+              match_threshold?: number
+              niveau_filter?: string
+              query_embedding: string
+            }
+            Returns: {
+              bedrijf: string
+              functietitel: string
+              id: string
+              niveau: string
+              remote: boolean
+              similarity: number
+              vaardigheden: string[]
+            }[]
+          }
+        | {
+            Args: {
+              filter_niveau?: string
+              match_count: number
+              match_threshold: number
+              query_embedding: string
+            }
+            Returns: {
+              bedrijf: string
+              functietitel: string
+              id: string
+              niveau: string
+              similarity: number
+            }[]
+          }
+      match_vergelijkbare_vacatures: {
+        Args: {
+          match_count?: number
+          match_threshold?: number
+          vacature_id: string
         }
         Returns: {
           bedrijf: string
           functietitel: string
           id: string
           niveau: string
+          remote: boolean
           similarity: number
+          vaardigheden: string[]
         }[]
       }
       vergelijkbare_vacatures: {
-        Args: {
-          match_count?: number
-          vacature_id: string
-        }
+        Args: { match_count?: number; vacature_id: string }
         Returns: {
           bedrijf: string
           functietitel: string

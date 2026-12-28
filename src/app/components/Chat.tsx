@@ -32,7 +32,7 @@ export default function Chat ({ id, initialMessages }: ChatProps) {
         <main className="mx-auto flex h-screen w-full max-w-2xl flex-col p-4">
             {/* Les 13: link naar de pagina met opgeslagen vacatures */}
             <div className="mb-4 flex items-center justify-between">
-                <h1 className="text-2xl font-bold">Les 9 Chatbot</h1>
+                <h1 className="text-2xl font-bold">Les 14 Chatbot</h1>
                 <Link href="/opgeslagen" className="text-sm font-semibold text-blue-700 underline">
                     Opgeslagen vacatures
                 </Link>

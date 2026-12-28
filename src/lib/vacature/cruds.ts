@@ -3,6 +3,7 @@ import { createSupabaseServerClient } from '@/lib/supabase/server';
 import type { Vacature } from '@/lib/vacature/schema';
 // Les 13: embeddings maken bij het opslaan en bij het zoeken
 import { embeddingTekst, maakEmbedding } from '@/lib/vacature/embedding';
+import { indexeerVacature } from '@/lib/vacature/chunks';
 
 // Les 13: drempelwaarde en maximum voor zoeken op betekenis. De drempel is gekozen door te testen met echte zoekvragen.
 // RAG: verlaagd van 0.4 naar 0.3 na testen met de voorbeelddata uit supabase/seed.sql. Bij "frontend-functie" scoorde
@@ -17,10 +18,10 @@ export async function saveVacature(vacature: Vacature, tekst: string) {
 
     // Les 13: bij het opslaan meteen een embedding maken
     const embedding = await maakEmbedding(embeddingTekst(vacature));
-
     // camelCase uit het schema wordt hier omgezet naar snake_case in de database
     // TODO (RAG): vraag na de insert het id van de nieuwe vacature op met .select('id').single(), nodig voor de chunks
-    const { error } = await supabase
+    // DONE
+    const { data, error } = await supabase
         .from('vacatures')
         .insert({
             functietitel: vacature.functietitel,
@@ -33,11 +34,16 @@ export async function saveVacature(vacature: Vacature, tekst: string) {
             tekst,
             // Les 13: in de gegenereerde types is een vector-kolom een string
             embedding: JSON.stringify(embedding),
-        });
+        })
+        .select('id')
+        .single();
+
 
     if (error) throw error;
 
     // TODO (RAG): indexeer de vacature met indexeerVacature() uit src/lib/vacature/chunks.ts
+    // DONE
+    await indexeerVacature(data.id, vacature, tekst);
 }
 
 // TODO (RAG): maak een functie zoekInChunks(vraag) die een embedding maakt van de vraag

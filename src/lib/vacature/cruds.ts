@@ -8,10 +8,11 @@ import { indexeerVacature } from '@/lib/vacature/chunks';
 // Les 13: drempelwaarde en maximum voor zoeken op betekenis. De drempel is gekozen door te testen met echte zoekvragen.
 // RAG: verlaagd van 0.4 naar 0.3 na testen met de voorbeelddata uit supabase/seed.sql. Bij "frontend-functie" scoorde
 // Junior Frontend Developer 0.37 en de andere vacatures hooguit 0.29: de sprong zit tussen 0.29 en 0.37.
-const MATCH_THRESHOLD = 0.3;
+const MATCH_THRESHOLD = 0.5;
 const MATCH_COUNT = 5;
 
 // TODO (RAG): kies een drempelwaarde en een maximum aantal chunks voor het ophalen, door te testen met echte vragen
+// DONE in opdracht 2
 
 export async function saveVacature(vacature: Vacature, tekst: string) {
     const supabase = createSupabaseServerClient();
@@ -48,6 +49,25 @@ export async function saveVacature(vacature: Vacature, tekst: string) {
 
 // TODO (RAG): maak een functie zoekInChunks(vraag) die een embedding maakt van de vraag
 //             en met supabase.rpc() je SQL-functie voor de chunks aanroept
+// DONE Les 14: zoek de meest relevante chunks bij een vraag
+export async function zoekInChunks(vraag: string) {
+    const supabase = createSupabaseServerClient();
+
+    // Zet de vraag om naar een embedding.
+    const embedding = await maakEmbedding(vraag);
+
+    // Haal de meest relevante chunks op via de SQL-functie.
+    const { data, error } = await supabase.rpc('match_vacature_chunks', {
+        query_embedding: JSON.stringify(embedding),
+        match_threshold: MATCH_THRESHOLD,
+        match_count: MATCH_COUNT,
+    });
+
+    if (error) throw error;
+
+    return data;
+}
+
 
 // Les 13: zoeken op betekenis via de SQL-functie match_vacatures, met een optioneel filter op niveau
 export async function zoekOpBetekenis(zoekvraag: string, niveau: string | null) {

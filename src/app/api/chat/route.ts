@@ -14,6 +14,7 @@ import {saveChat} from "@/lib/chat/cruds";
 // Les 12: getypeerde berichten en de tools
 import type { ChatMessage } from '@/lib/chat/types';
 import { tools } from '@/lib/tools';
+import { zoekInChunks } from '@/lib/vacature/cruds';
 
 // TODO (RAG): maak een instelling RAG_ALTIJD_OPHALEN, zodat je kunt wisselen tussen
 //             bij elke vraag ophalen in de route (true) en RAG als tool (false)
@@ -27,6 +28,7 @@ Roep direct na een geslaagde analyseerVacature slaVacatureOp aan met de geanalys
 Gebruik zoekOpgeslagenVacatures als de gebruiker vraagt naar vacatures die hij eerder heeft opgeslagen.
 Als een tool een fout geeft, leg dat kort uit zonder technische details.
 Antwoord in het Nederlands in maximaal 5 zinnen. Schrijf geen tekst als je zoekVacatures, analyseerVacature of slaVacatureOp gebruikt, de resultaten verschijnen al als kaartjes in de chat. Na het opslaan of weigeren schrijf je hooguit één korte zin, zonder de gegevens van de vacature te herhalen. Noem ook bij de andere tools geen titels, links of opsommingen van vacatures, maar geef hooguit een korte samenvatting of stel een vervolgvraag.`
+
   // TODO (RAG): voeg regels toe voor vragen over de inhoud van opgeslagen vacatures: alleen de gevonden fragmenten gebruiken,
   //             eerlijk zeggen als het antwoord er niet in staat, en de vacature noemen waar het antwoord vandaan komt.
   //             Laat het model elk fragment apart lezen: "een leaseauto bieden we niet" gaat ook over een leaseauto.
@@ -51,17 +53,49 @@ Antwoord in het Nederlands in maximaal 5 zinnen. Schrijf geen tekst als je zoekV
 
     // TODO (RAG), variant "altijd ophalen": haal de laatste vraag uit de berichten (laatsteGebruikersTekst uit src/lib/chat/berichten.ts),
     //             zoek daarmee in de chunks en zet de fragmenten, met een nummer en de vacature, onder de instructions
+    const laatsteVraag = recentMessages
+        .filter((bericht) => bericht.role === 'user')
+        .at(-1);
+
+    const vraagTekst = laatsteVraag?.parts
+        .filter((part) => part.type === 'text')
+        .map((part) => part.text)
+        .join(' ');
+
+    const gevondenChunks = vraagTekst
+        ? await zoekInChunks(vraagTekst)
+        : [];
+
+    const ragContext = gevondenChunks.length > 0
+        ? `Gebruik de volgende gevonden fragmenten uit opgeslagen vacatures als bronmateriaal:
+
+${gevondenChunks.map((chunk, index) => `
+Fragment ${index + 1}
+Vacature: ${chunk.functietitel} bij ${chunk.bedrijf}
+Inhoud: ${chunk.inhoud}
+`).join('\n')}
+
+Beantwoord vragen over de inhoud van vacatures uitsluitend op basis van deze fragmenten.
+Lees ieder fragment afzonderlijk en let goed op ontkenningen.
+Als de informatie niet in de fragmenten staat, zeg dan eerlijk dat je het niet kunt vinden.
+Noem bij je antwoord de functietitel en het bedrijf van de bron.`
+        : 'Er zijn geen relevante fragmenten uit opgeslagen vacatures gevonden. Doe geen uitspraken over de inhoud van vacatures alsof je die hebt gevonden.';
+
+    // console.log('Gevonden chunks:', gevondenChunks);
+
 
     const result = streamText({
       model: openai('gpt-4o-mini'),
       messages: await convertToModelMessages(recentMessages, { tools }),
-      instructions: CONTEXT,
+      // instructions: CONTEXT,
+      instructions: `${CONTEXT}\n\n${ragContext}`,
       temperature: TEMPERATURE,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
       tools,
       toolApproval: {
         slaVacatureOp: 'user-approval',
       },
+
       // Les 13: slaVacatureOp mag alleen direct na een geslaagde analyse worden aangeroepen.
       // Zo ziet de gebruiker eerst de vacaturekaart, en pas daarna de vraag of de vacature mag worden opgeslagen.
       prepareStep: ({ steps }) => {

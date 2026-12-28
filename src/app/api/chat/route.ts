@@ -53,6 +53,8 @@ Antwoord in het Nederlands in maximaal 5 zinnen. Schrijf geen tekst als je zoekV
 
     // TODO (RAG), variant "altijd ophalen": haal de laatste vraag uit de berichten (laatsteGebruikersTekst uit src/lib/chat/berichten.ts),
     //             zoek daarmee in de chunks en zet de fragmenten, met een nummer en de vacature, onder de instructions
+
+
     const laatsteVraag = recentMessages
         .filter((bericht) => bericht.role === 'user')
         .at(-1);
@@ -127,6 +129,18 @@ Noem bij je antwoord de functietitel en het bedrijf van de bron.`
         generateMessageId: generateId,
         // TODO (RAG): stuur bij "altijd ophalen" de bronnen mee met messageMetadata, op het moment dat part.type 'start' is
         // Deze melding ziet de gebruiker ook als errorText bij een tool die een fout gooit
+        // DONE
+        messageMetadata: ({ part }) => {
+          if (part.type === 'start') {
+            return {
+              bronnen: gevondenChunks.map((chunk) => ({
+                functietitel: chunk.functietitel,
+                bedrijf: chunk.bedrijf,
+              })),
+            };
+          }
+        },
+
         onError: (error) => {
           console.error('Fout bij OpenAI of in een tool:', error);
           return 'Er ging iets mis bij het ophalen van een antwoord.';

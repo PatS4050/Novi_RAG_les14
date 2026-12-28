@@ -8,6 +8,7 @@ import {useState} from "react";
 // Les 12: getypeerde berichten en de weergave van tools
 import type {ChatMessage} from "@/lib/chat/types";
 import ToolWeergave from "@/app/components/ToolWeergave";
+import BronnenLijst from "@/app/components/BronnenLijst";
 
 type ChatProps = {
     id: string;
@@ -68,6 +69,12 @@ export default function Chat ({ id, initialMessages }: ChatProps) {
                                 return null;
                             })}
                             {/* TODO (RAG): toon bij een antwoord van de assistent de bronnen uit message.metadata met <BronnenLijst /> */}
+                            {/* DONE */}
+                            {message.role === 'assistant' && message.metadata?.bronnen && (
+                                <BronnenLijst bronnen={message.metadata.bronnen.map(
+                                    (bron) => `${bron.functietitel} bij ${bron.bedrijf}`
+                                )} />
+                            )}
                         </div>
                     </div>
                 ))}

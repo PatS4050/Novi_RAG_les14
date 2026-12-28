@@ -4,5 +4,21 @@ import type { tools } from '@/lib/tools';
 
 // TODO (RAG): maak een type voor de metadata van een bericht, bijvoorbeeld { bronnen?: string[] },
 //             en gebruik dat hieronder in plaats van unknown
-export type ChatMessage = UIMessage<unknown, never, InferUITools<typeof tools>>;
+
+export type ChatMetadata = {
+    bronnen?: {
+        functietitel: string;
+        bedrijf: string;
+    }[];
+};
+//
+// export type ChatMessage = UIMessage<
+//     ChatMetadata,
+//     never,
+//     InferUITools<typeof tools>
+// >;
+//
+// export type ChatMessagePart = ChatMessage['parts'][number];
+
+export type ChatMessage = UIMessage<ChatMetadata, never, InferUITools<typeof tools>>;
 export type ChatMessagePart = ChatMessage['parts'][number];

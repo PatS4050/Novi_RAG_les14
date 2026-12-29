@@ -4,11 +4,18 @@ import { z } from 'zod';
 import { zoekOpBetekenis } from '@/lib/vacature/cruds';
 
 export const zoekOpgeslagenVacatures = tool({
+    // description:
+    //     // RAG: description aangescherpt. Deze tool zoekt alleen in titel, niveau en vaardigheden, dus niet bij vragen over de inhoud van de tekst
+    //     'Zoek opgeslagen vacatures op functie, vaardigheden of niveau. Deze tool kent alleen de titel, het niveau en de vaardigheden. ' +
+    //     'Niet gebruiken voor vragen over de inhoud van een vacature, zoals arbeidsvoorwaarden, salaris, thuiswerken, taken of eisen: daarvoor is zoekInVacatureteksten. ' +
+    //     'Niet gebruiken voor nieuwe, openstaande vacatures: daarvoor is zoekVacatures.',
     description:
-        // RAG: description aangescherpt. Deze tool zoekt alleen in titel, niveau en vaardigheden, dus niet bij vragen over de inhoud van de tekst
-        'Zoek opgeslagen vacatures op functie, vaardigheden of niveau. Deze tool kent alleen de titel, het niveau en de vaardigheden. ' +
-        'Niet gebruiken voor vragen over de inhoud van een vacature, zoals arbeidsvoorwaarden, salaris, thuiswerken, taken of eisen: daarvoor is zoekInVacatureteksten. ' +
-        'Niet gebruiken voor nieuwe, openstaande vacatures: daarvoor is zoekVacatures.',
+        'Zoek in de database met opgeslagen vacatures naar functietitels, vaardigheden en opleidingsniveaus. ' +
+        'Gebruik deze tool bij vragen zoals "Welke vaardigheden worden gevraagd?", ' +
+        '"Welke vacatures vragen om React?" of "Zijn er junior vacatures?". ' +
+        'Deze tool zoekt NIET in de volledige vacaturetekst en kan dus geen betrouwbare informatie geven over salaris, ' +
+        'leaseauto, thuiswerken of andere arbeidsvoorwaarden. Gebruik daarvoor zoekInVacatureteksten. ' +
+        'Gebruik zoekVacatures alleen voor actuele, openstaande vacatures.',
     inputSchema: z.object({
         zoekvraag: z.string().describe('Waar de gebruiker naar zoekt, in eigen woorden, bijvoorbeeld "frontend met React"'),
         niveau: z

@@ -2,6 +2,7 @@
 import { connection } from 'next/server';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { indexeerVacature, maakChunks } from '@/lib/vacature/chunks';
+import { embeddingTekst, maakEmbedding } from '@/lib/vacature/embedding';
 
 export async function GET(request: Request) {
     // Altijd bij een request uitvoeren, nooit vooraf tijdens de build
@@ -26,12 +27,34 @@ export async function GET(request: Request) {
     // Haal alle bestaande vacatures op
     const { data: vacatures, error } = await supabase
         .from('vacatures')
-        .select('id, functietitel, bedrijf, tekst');
-
+        .select('id, functietitel, bedrijf, tekst, niveau, vaardigheden, embedding');
     if (error) {
         throw error;
     }
+// Maak ontbrekende embeddings voor de volledige vacatures.
+    let embeddingsBijgewerkt = 0;
 
+    for (const vacature of vacatures) {
+        if (vacature.embedding) continue;
+
+        const embedding = await maakEmbedding(
+            embeddingTekst({
+                functietitel: vacature.functietitel,
+                niveau: vacature.niveau,
+                vaardigheden: vacature.vaardigheden,
+            })
+        );
+
+        const { error: updateError } = await supabase
+            .from('vacatures')
+            .update({
+                embedding: JSON.stringify(embedding),
+            })
+            .eq('id', vacature.id);
+        if (updateError) throw updateError;
+
+        embeddingsBijgewerkt++;
+    }
     // Haal bestaande chunks op, tenzij opnieuw indexeren is gevraagd
     let bestaandeIds = new Set<string>();
 
@@ -76,6 +99,7 @@ export async function GET(request: Request) {
     return Response.json({
         vacaturesBijgewerkt: teIndexeren.length,
         chunksBijgewerkt,
+        embeddingsBijgewerkt,
         opnieuw,
     });
     // return Response.json({ bijgewerkt: 0 });

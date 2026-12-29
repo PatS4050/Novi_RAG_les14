@@ -8,7 +8,11 @@ import { indexeerVacature } from '@/lib/vacature/chunks';
 // Les 13: drempelwaarde en maximum voor zoeken op betekenis. De drempel is gekozen door te testen met echte zoekvragen.
 // RAG: verlaagd van 0.4 naar 0.3 na testen met de voorbeelddata uit supabase/seed.sql. Bij "frontend-functie" scoorde
 // Junior Frontend Developer 0.37 en de andere vacatures hooguit 0.29: de sprong zit tussen 0.29 en 0.37.
-const MATCH_THRESHOLD = 0.5;
+// const MATCH_THRESHOLD = 0.5;
+// Drempelwaarden voor de twee verschillende zoekmethodes.
+const CHUNK_MATCH_THRESHOLD = 0.5;
+const VACATURE_MATCH_THRESHOLD = 0.3;
+
 const MATCH_COUNT = 5;
 
 // TODO (RAG): kies een drempelwaarde en een maximum aantal chunks voor het ophalen, door te testen met echte vragen
@@ -59,7 +63,7 @@ export async function zoekInChunks(vraag: string) {
     // Haal de meest relevante chunks op via de SQL-functie.
     const { data, error } = await supabase.rpc('match_vacature_chunks', {
         query_embedding: JSON.stringify(embedding),
-        match_threshold: MATCH_THRESHOLD,
+        match_threshold: CHUNK_MATCH_THRESHOLD,
         match_count: MATCH_COUNT,
     });
 
@@ -74,11 +78,18 @@ export async function zoekOpBetekenis(zoekvraag: string, niveau: string | null) 
     const supabase = createSupabaseServerClient();
     const embedding = await maakEmbedding(zoekvraag);
 
+    // const { data, error } = await supabase.rpc('match_vacatures', {
+    //     query_embedding: JSON.stringify(embedding),
+    //     match_threshold: VACATURE_MATCH_THRESHOLD,
+    //     match_count: MATCH_COUNT,
+    //     filter_niveau: niveau ?? undefined,
+    // });
     const { data, error } = await supabase.rpc('match_vacatures', {
         query_embedding: JSON.stringify(embedding),
-        match_threshold: MATCH_THRESHOLD,
+        functie_filter: null,
+        niveau_filter: niveau,
+        match_threshold: VACATURE_MATCH_THRESHOLD,
         match_count: MATCH_COUNT,
-        filter_niveau: niveau ?? undefined,
     });
 
     if (error) throw error;

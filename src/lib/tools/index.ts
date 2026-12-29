@@ -5,10 +5,14 @@ import { zoekVacatures } from '@/lib/tools/zoekVacatures';
 import { slaVacatureOp } from '@/lib/tools/slaVacatureOp';
 import { zoekOpgeslagenVacatures } from '@/lib/tools/zoekOpgeslagenVacatures';
 // TODO (RAG): importeer zoekInVacatureteksten en voeg die hieronder toe
+// DONE
+import { zoekInVacatureteksten } from '@/lib/tools/zoekInVacatureteksten';
 
 export const tools = {
     zoekVacatures,
     analyseerVacature,
     slaVacatureOp,
     zoekOpgeslagenVacatures,
+    zoekInVacatureteksten,
+
 };

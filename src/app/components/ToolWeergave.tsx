@@ -6,6 +6,7 @@ import GoedkeuringKaart from '@/app/components/GoedkeuringKaart';
 import OpgeslagenResultaten from '@/app/components/OpgeslagenResultaten';
 import VacatureKaart from '@/app/components/VacatureKaart';
 import VacatureLijst from '@/app/components/VacatureLijst';
+import BronnenLijst from '@/app/components/BronnenLijst';
 
 type ToolWeergaveProps = {
     part: ChatMessagePart;
@@ -64,6 +65,21 @@ export default function ToolWeergave({ part, addToolApprovalResponse }: ToolWeer
 
         // TODO (RAG): voeg een case toe voor 'tool-zoekInVacatureteksten', met een weergave voor elke state.
         //             Toon bij output-available de bronnen met <BronnenLijst bronnen={bronnenUit(part.output)} />
+        // DONE: RAG: zoeken in de volledige vacatureteksten
+        case 'tool-zoekInVacatureteksten':
+            if (part.state === 'output-available') {
+                const bronnen = part.output.map(
+                    (chunk) => `${chunk.functietitel} bij ${chunk.bedrijf}`
+                );
+
+                return <BronnenLijst bronnen={bronnen} />;
+            }
+
+            if (part.state === 'output-error') {
+                return <Fout tekst="Zoeken in de volledige vacatureteksten is mislukt." />;
+            }
+
+            return <Bezig tekst="Zoeken in de volledige vacatureteksten..." />;
 
         default:
             return null;
